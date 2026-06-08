@@ -1,0 +1,63 @@
+id: generic_card_fixed
+name: Generic card fixed IDC template
+version: 0.1.0
+type: html
+provider_key: demo_idc
+base_url: https://example.com
+safety:
+  readonly: true
+  allowed_methods: ["GET", "HEAD"]
+  blocked_url_keywords: ["pay", "payment", "checkout", "submit", "createOrder", "addorder", "renew", "upgrade", "cancel", "terminate", "ticket", "invoice", "profile", "balance"]
+request:
+  entrypoints:
+    - name: vps
+      url: /vps
+      method: GET
+      response_type: html
+  detail:
+    enabled: false
+parser:
+  list:
+    type: html
+    product_container: .product-card
+    fields:
+      external_id:
+        type: attr
+        selector: a[href]
+        attr: href
+        regex: 'id=(\d+)'
+      name:
+        type: text
+        selector: .title, h2, h3
+        required: true
+      summary:
+        type: text_list
+        selector: .spec li, .config li, .desc
+        join: ' / '
+      price_text:
+        type: text
+        selector: .price, .money, .amount
+        required: true
+      stock_text:
+        type: text
+        selector: .stock, .status, button, a.btn
+      detail_url:
+        type: attr
+        selector: a[href]
+        attr: href
+        absolutize: true
+      coupon_text:
+        type: text
+        selector: .coupon
+      reseller_price_text:
+        type: text
+        selector: .agent-price
+      test_ip_text:
+        type: text
+        selector: .test-ip
+normalizer:
+  source_fields: ["name", "summary", "price_text", "stock_text"]
+  hints:
+    category: vps
+    default_currency: CNY
+    default_billing_cycle: monthly
